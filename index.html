@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laminates Inventory — Live Stock</title>
+  <link rel="stylesheet" href="style.css" />
+  <!--
+    HOW THIS WORKS (Business-owner friendly):
+    1) This website is static (HTML/CSS/JS) so you can host it on GitHub Pages.
+    2) Data comes from Google Sheets via a small Google Apps Script Web App (free).
+    3) In script.js, set GAS_WEBAPP_URL to your deployed Apps Script URL to go live.
+       Until then, it runs in Demo Mode using sample data saved in your browser.
+  -->
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <div class="logo">LAM</div>
+      <div class="brand-text">
+        <h1>Laminates Inventory</h1>
+        <p>Real‑time stock & best sellers</p>
+      </div>
+    </div>
+
+    <nav class="actions">
+      <button id="btnLogin" class="btn">Login</button>
+      <button id="btnLogout" class="btn btn-secondary hidden">Logout</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Filters / Search -->
+    <section class="card" id="searchSection">
+      <div class="card-header">
+        <h2>Search & Filter</h2>
+      </div>
+      <div class="card-body filters">
+        <input type="text" id="searchText" placeholder="Search by SKU or Name" />
+        <select id="filterCategory"><option value="">All Categories</option></select>
+        <select id="filterFinish"><option value="">All Finishes</option></select>
+        <select id="filterThickness"><option value="">All Thickness</option></select>
+        <button id="btnClearFilters" class="btn btn-secondary">Clear</button>
+      </div>
+      <div class="legend">
+        <span class="badge badge-low">Low Stock</span>
+        <span class="muted">Low stock = Stock ≤ Reorder Level</span>
+      </div>
+    </section>
+
+    <!-- Inventory Table -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Stock Availability</h2>
+        <div class="header-actions">
+          <span id="recordCount" class="muted"></span>
+          <button id="btnRefresh" class="btn btn-secondary">Refresh</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="table-wrap">
+          <table id="tblInventory">
+            <thead>
+              <tr>
+                <th>SKU</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Finish</th>
+                <th>Thickness (mm)</th>
+                <th>Size</th>
+                <th>MRP</th>
+                <th>Stock</th>
+                <th>Reorder</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Best Sellers -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Best Sellers (This Month)</h2>
+        <div class="header-actions">
+          <select id="bestLimit">
+            <option value="10">Top 10</option>
+            <option value="20">Top 20</option>
+          </select>
+          <button id="btnLoadBest" class="btn btn-secondary">Load</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <ol id="bestSellers" class="best-list"></ol>
+      </div>
+    </section>
+
+    <!-- Admin Panel -->
+    <section id="adminPanel" class="card hidden">
+      <div class="card-header">
+        <h2>Admin — Adjust Stock / Bulk Import</h2>
+      </div>
+      <div class="card-body admin-grid">
+        <div class="admin-box">
+          <h3>Adjust Stock</h3>
+          <form id="frmAdjust">
+            <label>SKU
+              <input type="text" id="adjSku" placeholder="e.g. LAM-ABC-001" required />
+            </label>
+            <label>Change (+ / -)
+              <input type="number" id="adjDelta" placeholder="e.g. 5 or -3" required />
+            </label>
+            <label>Note (optional)
+              <input type="text" id="adjNote" placeholder="Reason / Customer" />
+            </label>
+            <button class="btn" type="submit">Update Stock</button>
+          </form>
+        </div>
+
+        <div class="admin-box">
+          <h3>Bulk Import from Excel/CSV</h3>
+          <p class="muted">Template columns (header row required):<br>
+            SKU,Name,Category,Finish,Thickness(mm),Size,MRP,Stock,ReorderLevel
+          </p>
+          <input type="file" id="fileCsv" accept=".csv" />
+          <button id="btnUploadCsv" class="btn btn-secondary">Upload CSV</button>
+          <div id="uploadStatus" class="muted"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Auth Modal -->
+  <div id="authModal" class="modal hidden">
+    <div class="modal-content">
+      <h3>Sign in</h3>
+      <form id="frmLogin">
+        <label>Email
+          <input type="email" id="loginEmail" placeholder="you@company.com" required />
+        </label>
+        <label>Password
+          <input type="password" id="loginPass" placeholder="••••••••" required />
+        </label>
+        <button class="btn" type="submit">Login</button>
+        <button type="button" id="btnCloseModal" class="btn btn-secondary">Cancel</button>
+      </form>
+      <p class="muted small">User can view stock. Admin can adjust stock & import.</p>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <p>© <span id="year"></span> Laminates Inventory</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
